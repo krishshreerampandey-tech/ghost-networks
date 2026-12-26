@@ -1,12 +1,11 @@
 # Decision log
 
-Every fork in the road gets a short note here: what we chose, what we didn't, and why.
-Read these before an interview — they are the answers to "why did you do it that way?"
+Every fork in the road gets a short note here: what was chosen, what wasn't, and why.
 
 | # | Decision | Choice | Why |
 |---|----------|--------|-----|
 | 1 | Language | Python + DuckDB SQL | Most common analyst stack; DuckDB queries a 10GB CSV on a laptop without loading it into memory. |
-| 2 | Deliverable | Streamlit dashboard + README write-up | Recruiters can click a live link in 10 seconds; the write-up carries the findings. |
+| 2 | Deliverable | Streamlit dashboard + README write-up | Anyone can explore the results in a browser without installing anything; the write-up carries the findings and method. |
 | 3 | Scope | California pilot, then national | Get the full pipeline working end-to-end on a smaller slice before scaling. CA also has a directory-accuracy law (SB 137) for a policy hook. |
 | 4 | Data in git | Never commit raw data | Files are huge and public; scripts re-download them, which makes the project reproducible. |
 | 5 | Comparison source (v1) | CMS Doctors & Clinicians National Downloadable File | Medicare's own provider directory (powers Care Compare). Same NPI key as NPPES, so the join is exact; disagreements are about the *data*, not the matching. |
@@ -18,7 +17,7 @@ Read these before an interview — they are the answers to "why did you do it th
 | 11 | Threshold = 85 | Robust | Address scores are bimodal (true matches ~100, true mismatches 20-50, almost nothing 60-80). Moving the cutoff from 70 to 95 changes the BH rate by <2 points. |
 | 12 | Phone mismatch | Secondary metric, with caveat | ~63% disagree for everyone; Medicare often lists a group's main line while NPPES lists a direct line, so phone is noisier than address. |
 | 13 | Model | Logistic regression, robust SEs, ZIP3 fixed effects | Binary outcome; odds ratios plus an average marginal effect in percentage points (readable by non-statisticians). Controls for telehealth and solo practice because BH providers are much more often both (39% vs 26% telehealth; 39% vs 13% solo). Small ZIP3 regions (<300 clinicians) pooled after a convergence warning; the result didn't change. |
-| 14 | Ground truth | Web-verify a 100-provider random sample (20 pilot + 80 batch), Wilson CIs | Says which source is actually wrong. Sites that copy NPPES (dr-leonardo, NPI lookups) are excluded as evidence; ambiguous cases are "unresolved", not guessed. ~180 Firecrawl credits. |
+| 14 | Ground truth | Web-verify a stratified sample of 100 mismatches (50 behavioral health, 50 other; 20 pilot + 80 batch), reweighted to the state's mix | Says which source is actually wrong. Lookups ran through a web-search API (Firecrawl) and first-pass verdicts were AI-assisted, following fixed rules: sites that copy NPPES (dr-leonardo, NPI lookups) don't count as evidence, and ambiguous cases are "unresolved", not guessed. Behavioral health is ~16% of mismatches but half the sample, so statewide rates use a stratified estimator; per-group rates use Wilson CIs. The public file keeps only provider type, credential and verdict; names and evidence links stay private. |
 | 15 | Blank addresses | Unjudgeable, not mismatches | The batch surfaced a provider flagged only because Medicare had no address. 675 such cases now excluded; BH gap moved 11.5 -> 11.1 pts. |
 | 16 | Training-address hypothesis | Tested against CMS teaching hospital list | Mostly rejected overall (teaching-hospital addresses mismatch *less*: current faculty). But the staleness penalty is 2x larger there (+11.4 vs +5.2 pts), and residency-heavy county hospitals (Harbor-UCLA 91%) are hotspots, with clinicians reappearing at nearby Kaiser sites. |
 | 17 | Dashboard privacy | Aggregates only; groups <30 suppressed | Half of mismatches aren't errors (multi-site), so flagging named individuals would be unfair. The app ships no provider-level rows. |

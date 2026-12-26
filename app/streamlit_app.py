@@ -84,7 +84,7 @@ with story:
     st.markdown(
         f'<p class="dek">I compared the address of every California clinician in the national NPI Registry '
         f"against Medicare's provider directory. For mental health providers, the two disagree "
-        f'<span class="bh">{pct(H["bh_mismatch"])}</span> of the time, and when I checked a random sample by hand, '
+        f'<span class="bh">{pct(H["bh_mismatch"])}</span> of the time, and when I web-verified a random sample, '
         f"about half of those disagreements were real errors.</p>",
         unsafe_allow_html=True,
     )
@@ -94,7 +94,7 @@ with story:
                        "addresses disagree: behavioral health vs. everyone else"), unsafe_allow_html=True)
     lo, hi = H["verified_real_error_ci"]
     c[2].markdown(stat(pct(H["verified_real_error"]),
-                       f"of hand-checked disagreements were real errors (95% CI {pct(lo)}–{pct(hi)})"),
+                       f"of web-verified disagreements were real errors (weighted; 95% CI {pct(lo)}–{pct(hi)})"),
                   unsafe_allow_html=True)
 
     st.markdown("### Therapists and counselors are the most likely to be listed in the wrong place")
@@ -109,12 +109,12 @@ with story:
     fig.add_annotation(x=H["other_mismatch"], y=1.06, yref="paper", text=f"All other clinicians {pct(H['other_mismatch'])}",
                        showarrow=False, font=dict(color=INK_2, size=12), xanchor="center")
     fig.update_xaxes(tickformat=".0%", range=[0, 0.85])
-    st.plotly_chart(style(fig, 330), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(style(fig, 330), width="stretch", config={"displayModeBar": False})
     st.markdown(
         '<p class="note">Share of clinicians whose NPI Registry address matches none of their Medicare practice '
-        "locations. Counselors and marriage & family therapists could first bill Medicare in January 2024, and many "
-        "enrolled through telehealth platforms; that is one plausible reason they mismatch most (a hypothesis, not "
-        "tested here).</p>", unsafe_allow_html=True)
+        "locations. Counselors and marriage & family therapists could first bill Medicare only in January 2024, so their "
+        "Medicare records are new while their NPI records may be years old. That is one possible reason they mismatch "
+        "most (a hypothesis, not tested here).</p>", unsafe_allow_html=True)
 
     st.markdown("### It isn't explained by telehealth or solo practice")
     gp = T["group_profile"].set_index("group")
@@ -122,8 +122,8 @@ with story:
         f"Behavioral health clinicians are far more likely to work solo "
         f"({pct(gp.loc['Behavioral health','solo_practice'])} vs {pct(gp.loc['All other','solo_practice'])}) and to "
         f"offer telehealth ({pct(gp.loc['Behavioral health','offers_telehealth'])} vs "
-        f"{pct(gp.loc['All other','offers_telehealth'])}). Either could cause address churn. A logistic regression that "
-        "holds both fixed, along with how old the record is, how many sites the clinician works at, and region, "
+        f"{pct(gp.loc['All other','offers_telehealth'])}), so either might be expected to cause address churn. In fact both are "
+        "linked to *lower* odds of a mismatch. A logistic regression that holds both fixed, along with how old the record is, how many sites the clinician works at, and region, "
         "finds the gap **gets slightly larger**, not smaller:"
     )
     m = H["model"]
@@ -144,7 +144,7 @@ with story:
            "95% CI": lambda d: [f"{a:.2f}–{b:.2f}" for a, b in zip(d["or_95ci_low"], d["or_95ci_high"])],
            "p": lambda d: d["p_value"].map(lambda v: "<0.001" if v < 0.001 else f"{v:.3f}")},
     )[["Factor", "Odds ratio", "95% CI", "p"]]
-    st.dataframe(mt, hide_index=True, use_container_width=True)
+    st.dataframe(mt, hide_index=True, width="stretch")
     st.markdown('<p class="note">Odds ratio above 1 = more likely to mismatch. Logistic regression with robust '
                 "standard errors and regional (ZIP3) fixed effects.</p>", unsafe_allow_html=True)
 
@@ -164,11 +164,11 @@ with story:
                            xanchor="left", xshift=10, font=dict(color=INK, size=12))
     fig.update_xaxes(title_text="Years since the NPI record was last updated (15 = 15+)", range=[-0.5, 19])
     fig.update_yaxes(tickformat=".0%", title_text="Address disagrees")
-    st.plotly_chart(style(fig, 340), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(style(fig, 340), width="stretch", config={"displayModeBar": False})
     nlo, nhi = H["nppes_share_ci"]
     st.markdown(
-        f"In the hand-checked sample, when exactly one directory was wrong it was the **NPI Registry "
-        f"{pct(H['nppes_share_of_wrong'])} of the time** (95% CI {pct(nlo)}–{pct(nhi)}). Clinicians must keep "
+        f"In the web-verified sample, when exactly one directory was wrong it was the **NPI Registry "
+        f"about {pct(H['nppes_share_of_wrong'])} of the time** (weighted; 95% CI {pct(nlo)}–{pct(nhi)}). Clinicians must keep "
         "Medicare current to get paid; nothing forces them to update their NPI."
     )
 
@@ -192,7 +192,7 @@ with story:
     fig.update_layout(barmode="group", bargap=0.35, showlegend=True,
                       legend=dict(orientation="h", y=1.12, x=0, font=dict(color=INK)))
     fig.update_yaxes(tickformat=".0%", range=[0, 0.7])
-    st.plotly_chart(style(fig, 320).update_layout(showlegend=True), use_container_width=True,
+    st.plotly_chart(style(fig, 320).update_layout(showlegend=True), width="stretch",
                     config={"displayModeBar": False})
     th = T["teaching_hospitals"].head(6)
     st.markdown(
@@ -204,18 +204,19 @@ with story:
         th.assign(mismatch_rate=th["mismatch_rate"] * 100).rename(
             columns={"teaching_hospital": "Teaching hospital (NPI address)", "n": "Clinicians",
                      "mismatch_rate": "Address disagrees"}),
-        hide_index=True, use_container_width=True,
+        hide_index=True, width="stretch",
         column_config={"Address disagrees": st.column_config.NumberColumn(format="%.0f%%")},
     )
 
     st.markdown("### Medicare lists telehealth headquarters as practice locations")
     st.markdown(
-        f"In the hand-checked sample, 7 therapists' Medicare addresses were the billing headquarters of online-therapy "
+        f"In the web-verified sample, 7 therapists' Medicare addresses were the billing headquarters of online-therapy "
         f"companies, in Miami, North Carolina and Silicon Valley, shared by many unrelated clinicians. Across the "
         f"state, <span class='bh'>{pct(gp.loc['Behavioral health','medicare_only_out_of_state'],1)}</span> of "
         f"behavioral health clinicians have *only* out-of-state Medicare locations, vs "
         f"{pct(gp.loc['All other','medicare_only_out_of_state'],1)} of everyone else. A patient can't walk into "
-        "any of those addresses.", unsafe_allow_html=True,
+        "any of those addresses. This is a separate, narrower pattern from Medicare's telehealth flag, which (as above) "
+        "goes with *fewer* mismatches.", unsafe_allow_html=True,
     )
     st.markdown(
         '<div class="callout"><b>Why it matters.</b> Insurer directories, the ones patients actually use, are '
@@ -248,7 +249,7 @@ with explore:
     fig.update_geos(fitbounds="locations", visible=False, projection_type="mercator")
     fig = style(fig, 560)
     fig.update_layout(margin=dict(l=0, r=0, t=0, b=0))
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     st.markdown('<p class="note">Counties with fewer than 30 clinicians in the selected group are left blank. '
                 "Each ZIP code is assigned to the county containing most of its land area.</p>",
                 unsafe_allow_html=True)
@@ -256,7 +257,7 @@ with explore:
         cd[["county", ncol, col]].assign(**{col: cd[col] * 100})
         .rename(columns={"county": "County", ncol: "Clinicians", col: "Address disagrees"})
         .sort_values("Address disagrees", ascending=False),
-        hide_index=True, use_container_width=True,
+        hide_index=True, width="stretch",
         column_config={"Address disagrees": st.column_config.NumberColumn(format="%.0f%%"),
                        "Clinicians": st.column_config.NumberColumn(format="%d")},
     )
@@ -276,9 +277,12 @@ with methods:
   their NPI addresses (primary *and* secondary) match **none** of their Medicare locations at a score of 85+. Scores
   are bimodal, so moving the cutoff anywhere from 70 to 95 changes the behavioral-health rate by under 2 points.
 - **Model.** Logistic regression with robust standard errors and ZIP3 fixed effects.
-- **Verification.** {H['verified_n']} mismatches drawn at random (half behavioral health) and checked against
-  employer pages and independent listings. Sites that copy the NPI Registry were not counted as evidence.
-  {H['verified_n'] - H['verified_resolved']} couldn't be resolved and are excluded; confidence intervals are Wilson.
+- **Verification.** A stratified sample of {H['verified_n']} mismatches (50 behavioral health, 50 other, random within
+  each group), checked against search results and employer pages. Sites that copy the NPI Registry were not
+  counted as evidence. {H['verified_n'] - H['verified_resolved']} couldn't be resolved and are excluded. Behavioral health is
+  {pct(H['bh_share_of_mismatches'])} of all mismatches but half the sample, so statewide rates are reweighted
+  (stratified estimator). The real-error rate is similar in both groups ({pct(H['verified_real_error_bh'])} vs
+  {pct(H['verified_real_error_other'])}).
 - **What a mismatch is not.** About half of disagreements are clinicians working at several sites of one health
   system (Kaiser, UC Davis), which isn't an error. That's why the headline error figure comes from the verified
   sample, not the raw mismatch rate.

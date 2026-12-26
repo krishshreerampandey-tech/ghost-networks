@@ -141,8 +141,7 @@ def build(state: str) -> None:
     p = {r["group"]: r for r in profile.iter_rows(named=True)}
     v = ver["verdict"].to_list()
     resolved = [x for x in v if x != "unresolved"]
-    err = sum(x in ver_mod.REAL_ERROR for x in resolved)
-    nppes, mcr = v.count("nppes_wrong"), v.count("medicare_wrong")
+    est = ver_mod.estimates(ver)
     headline = {
         "state": state.upper(),
         "nppes_snapshot": str(model_mod.SNAPSHOT),
@@ -153,10 +152,13 @@ def build(state: str) -> None:
         "other_mismatch": p["All other"]["address_mismatch"],
         "verified_n": len(v),
         "verified_resolved": len(resolved),
-        "verified_real_error": err / len(resolved),
-        "verified_real_error_ci": list(ver_mod.wilson(err, len(resolved))),
-        "nppes_share_of_wrong": nppes / (nppes + mcr),
-        "nppes_share_ci": list(ver_mod.wilson(nppes, nppes + mcr)),
+        "verified_real_error": est["real_error"]["rate"],
+        "verified_real_error_ci": est["real_error"]["ci"],
+        "verified_real_error_bh": est["real_error"]["groups"]["BH"]["rate"],
+        "verified_real_error_other": est["real_error"]["groups"]["other"]["rate"],
+        "nppes_share_of_wrong": est["nppes_share"]["rate"],
+        "nppes_share_ci": est["nppes_share"]["ci"],
+        "bh_share_of_mismatches": est["weights"]["BH"],
         "model": json.loads((OUT / f"model_effect_{state.lower()}.json").read_text()),
     }
     pl.read_csv(OUT / f"model_terms_{state.lower()}.csv").write_csv(APP / "model_terms.csv")

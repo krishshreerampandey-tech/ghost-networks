@@ -8,16 +8,19 @@
   "other_mismatch": 0.4813614390997702,
   "verified_n": 100,
   "verified_resolved": 73,
-  "verified_real_error": 0.5205479452054794,
+  "verified_real_error": 0.5152686336580314,
   "verified_real_error_ci": [
-    0.4078139828476829,
-    0.6312273697529917
+    0.38394766589278684,
+    0.646589601423276
   ],
-  "nppes_share_of_wrong": 0.7941176470588235,
+  "verified_real_error_bh": 0.53125,
+  "verified_real_error_other": 0.5121951219512195,
+  "nppes_share_of_wrong": 0.8281095714778834,
   "nppes_share_ci": [
-    0.6320128389178601,
-    0.8965060397764868
+    0.6914205850472498,
+    0.9647985579085171
   ],
+  "bh_share_of_mismatches": 0.16129789437348982,
   "model": {
     "bh_ame": 0.12888892292170456,
     "bh_ame_lo": 0.12149214194364161,

@@ -1,8 +1,8 @@
 grp,verdict,n
 BH,unresolved,18
 BH,nppes_wrong,10
-BH,both_plausible,7
 BH,telehealth_platform,7
+BH,both_plausible,7
 BH,medicare_wrong,4
 BH,neither_moved,3
 BH,false_positive_missing,1

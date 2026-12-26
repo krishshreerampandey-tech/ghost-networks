@@ -4,7 +4,7 @@
 
 **How often do California's government provider directories disagree about where a clinician practices, and which one is wrong?**
 
-"Ghost networks" are provider directories full of clinicians who have moved, retired, or never answer. They're best documented in mental health care, where a patient in crisis calls a number that no longer works. Insurer directories are built partly from two government sources: the national **NPI Registry (NPPES)** and **Medicare's provider directory**. This project measures how often those two sources disagree for every California clinician, tests why, and hand-verifies a random sample to find out which source is wrong.
+"Ghost networks" are provider directories full of clinicians who have moved, retired, or never answer. They're best documented in mental health care, where a patient in crisis calls a number that no longer works. Insurer directories are built partly from two government sources: the national **NPI Registry (NPPES)** and **Medicare's provider directory**. This project measures how often those two sources disagree for every California clinician, tests why, and web-verifies a random sample to find out which source is wrong.
 
 ## Key findings (California, December 2026 data)
 
@@ -13,16 +13,17 @@
 | Clinicians compared (in both directories) | **145,924** |
 | Address disagrees: behavioral health vs. everyone else | **59% vs 48%** |
 | Behavioral-health effect after controlling for telehealth, solo practice, record age, # of sites, region | **+12.9 pts** (95% CI 12.1–13.6) |
-| Hand-checked disagreements that were real errors | **52%** (95% CI 41–63%, n = 73 resolved of 100) |
-| When exactly one source was wrong, it was the NPI Registry | **79%** (95% CI 63–90%) |
+| Web-verified disagreements that were real errors (weighted) | **52%** (95% CI 38–65%; 73 resolved of 100) |
+| When exactly one source was wrong, it was the NPI Registry (weighted) | **83%** (95% CI 69–96%) |
 
-- **Counselors (73%) and marriage & family therapists (64%)** mismatch most. Both could first bill Medicare in January 2024, many through telehealth platforms (a hypothesis, not tested).
-- **Medicare lists telehealth company headquarters as practice locations.** Seven sampled therapists were listed at the same out-of-state billing addresses (Miami, North Carolina, Silicon Valley).
+- **Counselors (73%) and marriage & family therapists (64%)** mismatch most. Both could first bill Medicare only in January 2024, so their Medicare records are new while their NPI records may be years old (a hypothesis, not tested).
+- **Telehealth doesn't explain the gap.** Clinicians whose Medicare record lists telehealth are actually *less* likely to mismatch (odds ratio 0.60), and the behavioral-health gap survives controlling for it.
+- **Medicare lists telehealth company headquarters as practice locations.** Seven sampled therapists were listed at the same out-of-state billing addresses (Miami, North Carolina, Silicon Valley). This is a narrower pattern than Medicare's telehealth flag captures.
 - **Some clinicians are still listed where they trained.** The training-address hypothesis is mostly *rejected* overall (teaching-hospital addresses are more accurate, since most people listed there are current faculty), but an old record costs twice as much there, and residency-heavy county hospitals are hotspots (**Harbor-UCLA: 91%**).
 
 ## Method in one paragraph
 
-Both sources are cleaned with the same rules (USPS abbreviations, punctuation, directionals) and compared with a 0–100 token-set similarity score; a different house number caps the score at 50. A clinician only counts as a mismatch if **none** of their NPI addresses (primary + secondary) match **any** of their Medicare locations. Scores are bimodal, so the result barely moves for any cutoff between 70 and 95. A logistic regression (robust SEs, ZIP3 fixed effects) tests whether the behavioral-health gap survives confounders. A random sample of 100 mismatches was checked against employer pages and independent listings; ambiguous cases were left unresolved rather than guessed. Every choice and the reason for it is in [`docs/decisions/README.md`](docs/decisions/README.md).
+Both sources are cleaned with the same rules (USPS abbreviations, punctuation, directionals) and compared with a 0–100 token-set similarity score; a different house number caps the score at 50. A clinician only counts as a mismatch if **none** of their NPI addresses (primary + secondary) match **any** of their Medicare locations. Scores are bimodal, so the result barely moves for any cutoff between 70 and 95. A logistic regression (robust SEs, ZIP3 fixed effects) tests whether the behavioral-health gap survives confounders. A stratified random sample of 100 mismatches (50 behavioral health, 50 other) was web-verified against search results and employer pages, with AI-assisted lookups under fixed rules; ambiguous cases were left unresolved rather than guessed. Because behavioral health is only 16% of mismatches but half the sample, statewide rates are reweighted (stratified estimator). The real-error rate is about the same in both groups (53% vs 51%). Every choice and the reason for it is in [`docs/decisions/README.md`](docs/decisions/README.md).
 
 ## Dashboard
 
@@ -63,7 +64,7 @@ uv run pytest                                            # address-cleaning test
 src/ghost_networks/   pipeline (ingest, normalize, compare, training, model, verification, aggregates)
 tests/                unit tests for the address/phone cleaning rules
 app/                  Streamlit dashboard + aggregate data it reads
-data/verification/    the hand-verified sample with verdicts and evidence notes
+data/verification/    the web-verified sample: provider type, credential, verdict (names/evidence kept private)
 docs/                 decision log, model and verification reports
 ```
 
