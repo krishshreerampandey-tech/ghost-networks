@@ -17,7 +17,7 @@ from pathlib import Path
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[2]
-SAMPLE = ROOT / "data" / "verification" / "verified_100.csv"
+SAMPLE = ROOT / "data" / "verification" / "verified_100_anonymized.csv"  # names/NPIs/addresses kept in private/
 DOCS = ROOT / "docs"
 
 REAL_ERROR = {"nppes_wrong", "medicare_wrong", "neither_moved"}

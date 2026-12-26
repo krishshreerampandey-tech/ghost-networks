@@ -5,14 +5,14 @@ independent web sources. Sites that copy NPPES verbatim were not counted as evid
 
 | verdict | n |
 |---|---|
-| nppes_wrong | 27 |
 | unresolved | 27 |
+| nppes_wrong | 27 |
 | both_plausible | 26 |
-| telehealth_platform | 7 |
 | medicare_wrong | 7 |
+| telehealth_platform | 7 |
 | neither_moved | 4 |
-| false_positive_parser | 1 |
 | false_positive_missing | 1 |
+| false_positive_parser | 1 |
 
 - Resolved cases: 73 of 100 (27 unresolved, excluded)
 - **Real directory error among resolved mismatches: 38/73 = 52% (95% CI 41%–63%)**

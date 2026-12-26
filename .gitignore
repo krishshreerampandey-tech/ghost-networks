@@ -13,3 +13,5 @@ __pycache__/
 .env
 # derived data is rebuilt by scripts
 data/processed/*.parquet
+# named provider-level verification evidence stays local
+data/verification/private/
