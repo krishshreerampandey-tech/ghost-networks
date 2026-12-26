@@ -109,8 +109,13 @@ def compare_state(state: str) -> Path:
     # Every (NPPES location, Medicare location) pair for the same NPI, scored.
     pairs = nppes_locs.join(mcr, on="npi", how="inner")
     pairs = pairs.with_columns(
-        pl.struct("nppes_addr", "mcr_addr")
-        .map_elements(lambda r: address_similarity(r["nppes_addr"], r["mcr_addr"]), return_dtype=pl.Float64)
+        # A blank address on either side can't be judged: score it null, not 0.
+        pl.when((pl.col("nppes_addr") != "") & (pl.col("mcr_addr") != ""))
+        .then(
+            pl.struct("nppes_addr", "mcr_addr")
+            .map_elements(lambda r: address_similarity(r["nppes_addr"], r["mcr_addr"]), return_dtype=pl.Float64)
+        )
+        .otherwise(None)
         .alias("addr_score"),
         ((pl.col("nppes_phone") != "") & (pl.col("nppes_phone") == pl.col("mcr_phone_n"))).alias("phone_eq"),
         (pl.col("mcr_phone_n") != "").alias("mcr_has_phone"),

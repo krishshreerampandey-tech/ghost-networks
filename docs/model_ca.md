@@ -1,16 +1,16 @@
 # Mismatch model (CA)
 
-n = 146,599 clinicians in both NPPES and Medicare. Logistic regression, robust (HC1) SEs, ZIP3 fixed effects.
+n = 145,924 clinicians in both NPPES and Medicare. Logistic regression, robust (HC1) SEs, ZIP3 fixed effects.
 
-- Raw address-mismatch rate: BH 59.8% vs other 48.3% (gap +11.5%)
-- **Adjusted BH effect: +13.3% points** (95% CI +12.5% to +14.0%)
-- Pseudo R²: 0.049
+- Raw address-mismatch rate: BH 59.2% vs other 48.1% (gap +11.1%)
+- **Adjusted BH effect: +12.9% points** (95% CI +12.1% to +13.6%)
+- Pseudo R²: 0.048
 
 | term | odds ratio | 95% CI | p |
 |---|---|---|---|
-| bh | 1.774 | 1.716–1.833 | 9.7e-257 |
-| telehealth | 0.602 | 0.587–0.616 | 0.0 |
-| solo | 0.689 | 0.669–0.711 | 2.5e-127 |
-| yrs_since_update | 1.046 | 1.044–1.049 | 4.2e-301 |
-| yrs_since_npi | 0.969 | 0.967–0.971 | 1e-229 |
-| n_sites | 0.905 | 0.9–0.909 | 0.0 |
+| bh | 1.744 | 1.687–1.802 | 1.6e-240 |
+| telehealth | 0.598 | 0.584–0.613 | 0.0 |
+| solo | 0.679 | 0.659–0.701 | 5.2e-136 |
+| yrs_since_update | 1.047 | 1.044–1.049 | 3.6e-305 |
+| yrs_since_npi | 0.969 | 0.967–0.971 | 1.4e-227 |
+| n_sites | 0.906 | 0.902–0.911 | 0.0 |
