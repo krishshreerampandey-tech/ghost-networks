@@ -1,0 +1,28 @@
+{
+  "state": "CA",
+  "nppes_snapshot": "2026-12-13",
+  "n_nppes_active_individuals": 1007161,
+  "n_in_both": 145924,
+  "n_bh": 19734,
+  "bh_mismatch": 0.5919732441471572,
+  "other_mismatch": 0.4813614390997702,
+  "verified_n": 100,
+  "verified_resolved": 73,
+  "verified_real_error": 0.5205479452054794,
+  "verified_real_error_ci": [
+    0.4078139828476829,
+    0.6312273697529917
+  ],
+  "nppes_share_of_wrong": 0.7941176470588235,
+  "nppes_share_ci": [
+    0.6320128389178601,
+    0.8965060397764868
+  ],
+  "model": {
+    "bh_ame": 0.12888892292170456,
+    "bh_ame_lo": 0.12149214194364161,
+    "bh_ame_hi": 0.13628570389976752,
+    "n": 145924,
+    "pseudo_r2": 0.048286563428954765
+  }
+}

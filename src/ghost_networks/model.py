@@ -79,6 +79,13 @@ def fit(state: str) -> None:
         *[f"| {r['term']} | {r['odds_ratio']} | {r['or_95ci_low']}–{r['or_95ci_high']} | {r['p_value']} |" for r in table.iter_rows(named=True)],
     ]
     report = "\n".join(lines)
+    table.write_csv(ROOT / "data" / "processed" / f"model_terms_{state.lower()}.csv")
+    (ROOT / "data" / "processed" / f"model_effect_{state.lower()}.json").write_text(
+        __import__("json").dumps({
+            "bh_ame": float(me["dy/dx"]), "bh_ame_lo": float(me["Conf. Int. Low"]),
+            "bh_ame_hi": float(me["Cont. Int. Hi."]), "n": int(model.nobs), "pseudo_r2": float(model.prsquared),
+        })
+    )
     DOCS.mkdir(exist_ok=True)
     (DOCS / f"model_{state.lower()}.md").write_text(report + "\n")
     print(report)

@@ -1,0 +1,7 @@
+term,odds_ratio,or_95ci_low,or_95ci_high,p_value
+bh,1.744,1.687,1.802,1.6e-240
+telehealth,0.598,0.584,0.613,0.0
+solo,0.679,0.659,0.701,5.2e-136
+yrs_since_update,1.047,1.044,1.049,3.6e-305
+yrs_since_npi,0.969,0.967,0.971,1.4e-227
+n_sites,0.906,0.902,0.911,0.0

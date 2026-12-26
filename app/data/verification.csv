@@ -1,0 +1,14 @@
+grp,verdict,n
+BH,unresolved,18
+BH,nppes_wrong,10
+BH,telehealth_platform,7
+BH,both_plausible,7
+BH,medicare_wrong,4
+BH,neither_moved,3
+BH,false_positive_missing,1
+other,both_plausible,19
+other,nppes_wrong,17
+other,unresolved,9
+other,medicare_wrong,3
+other,neither_moved,1
+other,false_positive_parser,1

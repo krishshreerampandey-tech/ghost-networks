@@ -131,6 +131,8 @@ def compare_state(state: str) -> Path:
         pl.col("mcr_specialty").drop_nulls().first().alias("medicare_specialty"),
         pl.col("mcr_group_size").max().alias("max_group_size"),
         (pl.col("mcr_telehealth") == "Y").any().alias("offers_telehealth"),
+        # Every Medicare location is out of state: often a telehealth platform's HQ.
+        (pl.col("mcr_state") != state.upper()).all().alias("medicare_all_out_of_state"),
     )
 
     result = (
