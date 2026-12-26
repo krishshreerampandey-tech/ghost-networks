@@ -1,5 +1,7 @@
 # Ghost Networks
 
+**[▶ Live dashboard](https://ghost-networks-ca.streamlit.app/)**
+
 **How often do California's government provider directories disagree about where a clinician practices, and which one is wrong?**
 
 "Ghost networks" are provider directories full of clinicians who have moved, retired, or never answer. They're best documented in mental health care, where a patient in crisis calls a number that no longer works. Insurer directories are built partly from two government sources: the national **NPI Registry (NPPES)** and **Medicare's provider directory**. This project measures how often those two sources disagree for every California clinician, tests why, and hand-verifies a random sample to find out which source is wrong.
@@ -23,6 +25,8 @@
 Both sources are cleaned with the same rules (USPS abbreviations, punctuation, directionals) and compared with a 0–100 token-set similarity score; a different house number caps the score at 50. A clinician only counts as a mismatch if **none** of their NPI addresses (primary + secondary) match **any** of their Medicare locations. Scores are bimodal, so the result barely moves for any cutoff between 70 and 95. A logistic regression (robust SEs, ZIP3 fixed effects) tests whether the behavioral-health gap survives confounders. A random sample of 100 mismatches was checked against employer pages and independent listings; ambiguous cases were left unresolved rather than guessed. Every choice and the reason for it is in [`docs/decisions/README.md`](docs/decisions/README.md).
 
 ## Dashboard
+
+**Live: https://ghost-networks-ca.streamlit.app/**
 
 A Streamlit app (`app/`) tells the story and lets you explore by county. It reads only aggregate tables. No individual provider is shown, and groups under 30 clinicians are suppressed.
 
