@@ -1,0 +1,15 @@
+# data is downloaded by scripts, never committed (too big; public sources are re-fetchable)
+data/raw/
+data/interim/
+*.duckdb
+*.duckdb.wal
+# python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.ruff_cache/
+.pytest_cache/
+.DS_Store
+.env
+# derived data is rebuilt by scripts
+data/processed/*.parquet
