@@ -36,6 +36,8 @@ def normalize_address(line1: str | None, line2: str | None = None) -> str:
         return ""
     text = text.upper().replace("#", " # ")
     text = re.sub(r"[.,]", " ", text)
+    # "210S GRAND AVE" -> "210 S GRAND AVE": a directional glued onto the house number.
+    text = re.sub(r"^(\d+)(N|S|E|W|NE|NW|SE|SW)\s", r"\1 \2 ", text.strip())
     tokens = [_TOKEN_MAP.get(t, t) for t in text.split()]
     return " ".join(tokens)
 

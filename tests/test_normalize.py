@@ -30,6 +30,14 @@ def test_completely_different_addresses_score_low():
     assert address_similarity(a, b) < 50
 
 
+def test_directional_glued_to_house_number():
+    # Real case from the verification pilot: flagged as a mismatch before this fix.
+    a = normalize_address("210S GRAND AVE 407")
+    b = normalize_address("210 S GRAND AVE")
+    assert a.startswith("210 S GRAND AVE")
+    assert address_similarity(a, b) >= 85
+
+
 def test_phone_normalization():
     assert normalize_phone("(805) 555-0142") == "8055550142"
     assert normalize_phone("1-805-555-0142") == "8055550142"
