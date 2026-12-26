@@ -41,7 +41,9 @@ def load_medicare(nppes_path: Path) -> pl.DataFrame:
       d."State"                AS mcr_state,
       LEFT(d."ZIP Code", 5)    AS mcr_zip5,
       d."Telephone Number"     AS mcr_phone,
-      d.pri_spec               AS mcr_specialty
+      d.pri_spec               AS mcr_specialty,
+      TRY_CAST(d.num_org_mem AS INTEGER) AS mcr_group_size,
+      d.Telehlth               AS mcr_telehealth
     FROM read_csv('{dac}', header = true, all_varchar = true) d
     SEMI JOIN '{nppes_path}' n ON CAST(d."NPI" AS BIGINT) = n.npi
     """
@@ -122,6 +124,8 @@ def compare_state(state: str) -> Path:
         pl.col("mcr_has_phone").any().alias("medicare_has_phone"),
         (pl.col("zip5") == pl.col("mcr_zip5")).any().alias("zip_matches_any"),
         pl.col("mcr_specialty").drop_nulls().first().alias("medicare_specialty"),
+        pl.col("mcr_group_size").max().alias("max_group_size"),
+        (pl.col("mcr_telehealth") == "Y").any().alias("offers_telehealth"),
     )
 
     result = (
